@@ -1,0 +1,65 @@
+et/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script type="module">import * as THREE from "three";
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { FilmPass } from 'three/addons/postprocessing/FilmPass.js';
+
+/* ============================================================
+   Cinematic Research Domain Visualizations (3 Acts)
+   Act 1: Drug Delivery (Nano-spheres in fluid)
+   Act 2: 3D Bioprinting (Structured Lattice/Scaffold)
+   Act 3: Mechanobiology (Tension Web / Cell mechanics)
+   ============================================================ */
+
+const NUM_PARTICLES = 3200;
+const NEAR = 8;
+const FADE = 40;
+
+const VERT = /* glsl */ `
+  attribute vec3 aPos1;
+  attribute vec3 aPos2;
+  attribute vec3 aPos3;
+  
+  attribute float aSize;
+  attribute float aPhase;
+  attribute float aSpeed;
+  
+  uniform float uTime;
+  uniform float uScroll; // 0.0 to 1.0
+  uniform float uDpr;
+  uniform vec2  uMouse;
+  
+  varying float vFade;
+  varying vec3 vColor;
+  
+  // Colors for the 3 acts
+  const vec3 C1 = vec3(0.9, 0.3, 0.1); // Amber/Red (Drug Delivery)
+  const vec3 C2 = vec3(0.1, 0.8, 0.9); // Teal (Bioprinting)
+  const vec3 C3 = vec3(0.7, 0.2, 0.9); // Violet (Mechanobiology)
+  
+  void main() {
+    vec3 targetPos;
+    vec3 targetColor;
+    
+    // Smooth transitions based on scroll
+    float t1 = smoothstep(0.1, 0.4, uScroll);
+    float t2 = smoothstep(0.6, 0.9, uScroll);
+    
+    if (uScroll < 0.5) {
+      targetPos = mix(aPos1, aPos2, t1);
+      targetColor = mix(C1, C2, t1);
+    } else {
+      targetPos = mix(aPos2, aPos3, t2);
+      targetColor = mix(C2, C3, t2);
+    }
+    
+    // Ambient fluid drift
+    vec3 p = targetPos;
+    p.x += sin(uTime * aSpeed + aPhase) * 2.0;
+    p.y += cos(uTime * aSpeed * 0.8 + aPhase * 1.3) * 2.0;
+    p.z += sin(uTime * aSpeed * 0.5 + aPhase) * 1.5;
+    
+    // Act 3 (Mec
